@@ -83,14 +83,23 @@ func (g *Game) NextQuestion() {
 	g.ChangeState(PlayState)
 	g.Time = 60
 
-	g.netService.SendPacket(g.Host, QuestionShowPacket{
+	g.BroadcastPacket(QuestionShowPacket{
 		Question: g.Quiz.Questions[g.CurrentQuestion],
-	})
+	}, true)
 }
 
 func (g *Game) Reveal() {
 	g.Time = 10
 	g.ChangeState(RevealState)
+
+	// Enviar a los jugadores cuál era la respuesta correcta
+	question := g.Quiz.Questions[g.CurrentQuestion]
+	correctIndex := g.getCorrectIndex(question)
+
+	g.netService.SendPacketToPlayers(g, RevealAnswerPacket{
+		QuestionIndex: g.CurrentQuestion,
+		CorrectIndex:  correctIndex,
+	})
 }
 
 func (g *Game) Tick() {
@@ -157,6 +166,15 @@ func (g *Game) OnPlayerJoin(name string, connection *websocket.Conn) {
 	g.netService.SendPacket(g.Host, PlayerJoinPacket{
 		Player: player,
 	})
+}
+
+func (g *Game) getCorrectIndex(question entity.QuizQuestion) int {
+	for i, choice := range question.Choices {
+		if choice.Correct {
+			return i
+		}
+	}
+	return -1
 }
 
 func (g *Game) getAnsweredPlayers() []*Player {

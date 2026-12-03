@@ -1,5 +1,5 @@
 import type { Player, QuizQuestion } from "../../model/quiz";
-import { GameState, NetService, PacketTypes, type ChangeGameStatePacket, type HostGamePacket, type Packet, type PlayerJoinPacket, type QuestionShowPacket, type TickPacket } from "../net";
+import { GameState, NetService, PacketTypes, type ChangeGameStatePacket, type GameCodePacket, type HostGamePacket, type Packet, type PlayerJoinPacket, type QuestionShowPacket, type TickPacket } from "../net";
 
 class HostState {
     players = $state<Player[]>([]);
@@ -36,9 +36,9 @@ export class HostGame {
 
   onPacket(packet: Packet) {
     switch (packet.id) {
-      case PacketTypes.HostGame: {
-        let data = packet as HostGamePacket;
-        hostState.gameCode = data.quizId;
+      case PacketTypes.GameCode: {
+        let data = packet as GameCodePacket;
+        hostState.gameCode = data.code;
         break;
       }
 

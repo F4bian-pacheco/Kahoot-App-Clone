@@ -15,7 +15,7 @@
     let views: Partial<Record<GameState, any>> = {
         [GameState.Lobby]: PlayerLobbyView,
         [GameState.Play]: PlayerPlayView,
-        [GameState.Reveal]: PlayerLobbyView
+        [GameState.Reveal]: PlayerPlayView
     };
 
     const View = $derived(views[playerState.state]);

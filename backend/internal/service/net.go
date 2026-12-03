@@ -30,11 +30,20 @@ type ConnectPacket struct {
 }
 
 type HostNamePacket struct {
-	QuizId string `json:"quizid"`
+	QuizId string `json:"quizId"`
 }
 
 type QuestionShowPacket struct {
 	Question entity.QuizQuestion `json:"question"`
+}
+
+type GameCodePacket struct {
+	Code string `json:"code"`
+}
+
+type RevealAnswerPacket struct {
+	QuestionIndex int `json:"questionIndex"`
+	CorrectIndex  int `json:"correctIndex"`
 }
 
 type ChangeGameStatePacket struct {
@@ -94,6 +103,14 @@ func (c *NetService) packetToPacketId(packet any) (uint8, error) {
 	case TickPacket:
 		{
 			return 6, nil
+		}
+	case GameCodePacket:
+		{
+			return 8, nil
+		}
+	case RevealAnswerPacket:
+		{
+			return 9, nil
 		}
 	}
 
@@ -183,6 +200,10 @@ func (c *NetService) OnIncomingMessage(con *websocket.Conn, mt int, msg []byte) 
 			fmt.Println("new game", game.Code)
 			c.games = append(c.games, &game)
 
+			c.SendPacket(con, GameCodePacket{
+				Code: game.Code,
+			})
+
 			c.SendPacket(con, ChangeGameStatePacket{
 				State: LobbyState,
 			})
@@ -218,6 +239,12 @@ func (c *NetService) SendPacket(connection *websocket.Conn, packet any) error {
 	}
 
 	return connection.WriteMessage(websocket.BinaryMessage, bytes)
+}
+
+func (c *NetService) SendPacketToPlayers(game *Game, packet any) {
+	for _, player := range game.Players {
+		c.SendPacket(player.Connection, packet)
+	}
 }
 
 func (c *NetService) PackageToBytes(packet any) ([]byte, error) {

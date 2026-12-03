@@ -8,7 +8,9 @@ export enum PacketTypes {
   PlayerJoin,
   StartGame,
   Tick,
-  Answer
+  Answer,
+  GameCode,
+  RevealAnswer
 }
 
 
@@ -51,6 +53,15 @@ export interface QuestionShowPacket extends Packet {
 }
 export interface QuestionAnswerPacket extends Packet {
   question: number
+}
+
+export interface GameCodePacket extends Packet {
+  code: string
+}
+
+export interface RevealAnswerPacket extends Packet {
+  questionIndex: number
+  correctIndex: number
 }
 
 

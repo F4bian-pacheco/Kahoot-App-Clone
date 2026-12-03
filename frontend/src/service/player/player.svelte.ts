@@ -1,7 +1,12 @@
-import { GameState, NetService, PacketTypes, type ChangeGameStatePacket, type ConnectPacket, type Packet, type QuestionAnswerPacket } from "../net";
+import type { QuizQuestion } from "../../model/quiz";
+import { GameState, NetService, PacketTypes, type ChangeGameStatePacket, type ConnectPacket, type Packet, type QuestionAnswerPacket, type QuestionShowPacket, type RevealAnswerPacket } from "../net";
 
 class PlayerState {
     state = $state<GameState>(GameState.Lobby);
+    currentQuestion = $state<QuizQuestion | null>(null);
+    correctIndex = $state<number>(-1);
+    hasAnswered = $state<boolean>(false);
+    selectedIndex = $state<number>(-1);
 }
 
 export const playerState = new PlayerState();
@@ -32,6 +37,8 @@ export class PlayerGame {
       question: question
     }
 
+    playerState.selectedIndex = question;
+    playerState.hasAnswered = true;
     this.net.sendPacket(packet)
   }
 
@@ -40,6 +47,19 @@ export class PlayerGame {
       case PacketTypes.ChangeGameState: {
         let data = packet as ChangeGameStatePacket;
         playerState.state = data.state;
+        break;
+      }
+      case PacketTypes.QuestionShow: {
+        let data = packet as QuestionShowPacket;
+        playerState.currentQuestion = data.question;
+        playerState.correctIndex = -1;
+        playerState.hasAnswered = false;
+        playerState.selectedIndex = -1;
+        break;
+      }
+      case PacketTypes.RevealAnswer: {
+        let data = packet as RevealAnswerPacket;
+        playerState.correctIndex = data.correctIndex;
         break;
       }
     }

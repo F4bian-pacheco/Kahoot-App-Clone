@@ -63,13 +63,15 @@ Los paquetes son binarios: **el primer byte es el ID del paquete** y el resto es
 | ID (hex) | Packet | Dirección | Descripción |
 |----------|--------|-----------|-------------|
 | `0x00` | `ConnectPacket` | jugador → server | Unirse a partida con `code` y `name` |
-| `0x01` | `HostNamePacket` | host → server | Crear partida con `quizid` |
+| `0x01` | `HostNamePacket` | host → server | Crear partida con `quizId` |
 | `0x02` | `QuestionShowPacket` | server → host/jugadores | Mostrar pregunta actual |
 | `0x03` | `ChangeGameStatePacket` | server → todos | Cambiar estado del juego |
 | `0x04` | `PlayerJoinPacket` | server → host | Un jugador nuevo se unió |
 | `0x05` | `StartGamePacket` | host → server | Iniciar partida |
 | `0x06` | `TickPacket` | server → host | Tick del temporizador |
 | `0x07` | `QuestionAnswerPacket` | jugador → server | El jugador responde (`question` = índice) |
+| `0x08` | `GameCodePacket` | server → host | Código de la partida creada |
+| `0x09` | `RevealAnswerPacket` | server → jugadores | Índice de la respuesta correcta |
 
 ## Cómo correrlo
 
@@ -118,24 +120,16 @@ npm run dev   # o bun run dev
 - Jugador: se une con código/nombre, ve el estado del lobby y responde.
 
 ### 🚧 Pendiente / por terminar
-- [ ] **Enviar el código de partida al host.** Actualmente `HostGame.onPacket` asigna `gameCode = data.quizId` (bug: usa `quizId` en lugar del `Code` real que genera el backend en `newGame`). El backend no envía el `Code` de vuelta al host.
-- [ ] **Revelar la respuesta al jugador.** `PlayerView` solo responde; no muestra qué opción era correcta/incorrecta (el host sí lo hace con colores).
-- [ ] **Sincronizar preguntas con los jugadores.** El `QuestionShowPacket` solo se envía al host (`g.netService.SendPacket(g.Host, ...)`), no a los jugadores.
+- [x] ~~**Enviar el código de partida al host.**~~ ✅ Resuelto: nuevo paquete `GameCodePacket` (id 8).
+- [x] ~~**Revelar la respuesta al jugador.**~~ ✅ Resuelto: nuevo paquete `RevealAnswerPacket` (id 9) y `PlayerPlayView` colorea correcto/incorrecto.
+- [x] ~~**Sincronizar preguntas con los jugadores.**~~ ✅ Resuelto: `QuestionShowPacket` ahora se envía a todos (host + jugadores).
+- [x] ~~**`PlayerPlayView` muestra "X" en lugar de opciones reales.**~~ ✅ Resuelto: ahora muestra la pregunta y las opciones reales.
 - [ ] **Limpiar/eliminar las partidas terminadas** (no hay `OnDisconnect`; el código está comentado en `ws.go`).
 - [ ] **Frontend sin terminar:**
-  - `PlayerPlayView` muestra botones con "X" en lugar de las opciones reales de la pregunta.
   - `HostPlayView` tiene un `<img>` vacío (placeholder).
-  - `PlayerLobbyView` / `Reveal` reutilizan el mismo contenido de prueba.
+  - `PlayerLobbyView` / mensaje de lobby es un texto de prueba.
 - [ ] **CRUD de quizzes incompleto.** Solo existe `GET /api/quizzes`; los endpoints `GetQuizById` y `UpdateQuizById` están comentados en `app.go` (y no hay endpoints de creación).
 - [ ] **Manejo de errores en `GetQuizById`** (`collection/quiz.go`): si no encuentra el documento devuelve `nil, nil` + `err` de decode, lo que puede dar errores confusos.
-
-### ⚠️ Cambios sin commitear (trabajo local pendiente de subir)
-Hay cambios locales que **aún no están en GitHub**:
-
-- **Modificados:** `backend/internal/service/game.go`, `backend/internal/service/net.go`, `frontend/src/App.svelte`, `app.css`, `main.ts`, `lib/Button.svelte`, `lib/QuizCard.svelte`, `model/quiz.ts`, `service/net.ts`, `package.json`, `bun.lockb`
-- **Nuevos (sin trackear):** `frontend/src/lib/lobby/`, `lib/play/`, `service/host/`, `service/player/`, `views/`
-
-> ⚠️ Recomendación: revisar y hacer `git add` + `git commit` + `git push` de estos cambios para no perder el trabajo.
 
 ## Notas útiles
 - `calls.mongodb.js` son consultas de referencia para MongoDB (base `quiz`).
