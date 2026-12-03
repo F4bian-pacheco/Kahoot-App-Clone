@@ -1,28 +1,29 @@
 <script lang="ts">
     import { GameState } from "../../service/net";
-    import { PlayerGame, state } from "../../service/player/player";
+    import { PlayerGame, playerState } from "../../service/player/player.svelte";
     import PlayerJoinView from "./PlayerJoinView.svelte";
     import PlayerLobbyView from "./PlayerLobbyView.svelte";
     import PlayerPlayView from "./PlayerPlayView.svelte";
 
     let game = new PlayerGame();
-    let active = false;
+    let active = $state(false);
 
-    function onJoin(){
-        active = true
+    function onJoin() {
+        active = true;
     }
 
-    let views: Record<GameState, any> = {
+    let views: Partial<Record<GameState, any>> = {
         [GameState.Lobby]: PlayerLobbyView,
         [GameState.Play]: PlayerPlayView,
         [GameState.Reveal]: PlayerLobbyView
-    }
+    };
 
+    const View = $derived(views[playerState.state]);
 
 </script>
 
 {#if active}
-    <svelte:component this={views[$state]} {game} />
+    <View {game} />
 {:else}
-    <PlayerJoinView on:join={onJoin} {game}/>
+    <PlayerJoinView {game} onjoin={onJoin} />
 {/if}

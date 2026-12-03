@@ -6,9 +6,9 @@ Clon de [Kahoot](https://kahoot.com/) en tiempo real: un anfitrión (host) crea 
 
 | Capa | Tecnologías |
 |------|-------------|
-| **Backend** | Go 1.23.2 · Fiber (fiber/v2 + websocket) · MongoDB (mongo-driver) · Google UUID |
-| **Frontend** | Svelte 4 · Vite 5 · TypeScript · Tailwind CSS · svelte-spa-router |
-| **Base de datos** | MongoDB (`mongodb://localhost:27017`, base `quiz`, colección `quizzes`) |
+| **Backend** | Go 1.23.2 · Fiber (fiber/v2 v2.52.16 + websocket v1.3.4) · MongoDB (mongo-driver v1.17.10) · Google UUID |
+| **Frontend** | Svelte 5 · Vite 8 · TypeScript · Tailwind CSS 4 · svelte-spa-router |
+| **Base de datos** | MongoDB 8 (vía Docker Compose, base `quiz`, colección `quizzes`) |
 
 ## Estructura del proyecto
 
@@ -75,8 +75,15 @@ Los paquetes son binarios: **el primer byte es el ID del paquete** y el resto es
 
 ### Requisitos
 - Go 1.23+
-- Node.js / Bun
-- MongoDB corriendo en `localhost:27017`
+- Node.js 20.19+ (o Bun)
+- Docker (para MongoDB)
+
+### Base de datos (MongoDB)
+```bash
+cd ~/Kahoot-App-Clone
+docker compose up -d
+# MongoDB queda disponible en localhost:27017
+```
 
 ### Backend
 ```bash
@@ -88,8 +95,8 @@ go run ./cmd/quiz
 ### Frontend
 ```bash
 cd frontend
-bun install   # o npm install
-bun run dev   # o npm run dev
+npm install   # o bun install
+npm run dev   # o bun run dev
 ```
 
 ### Rutas del frontend

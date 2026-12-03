@@ -1,28 +1,22 @@
 <script lang="ts">
-    import { createEventDispatcher } from "svelte";
     import Button from "../../lib/Button.svelte";
-    import type { PlayerGame } from "../../service/player/player";
+    import type { PlayerGame } from "../../service/player/player.svelte";
 
-    const dispatch = createEventDispatcher()
+    let { game, onjoin }: { game: PlayerGame; onjoin?: () => void } = $props();
 
-    let code:string ="";
-    let name:string = "";
-    let error:boolean = false;
-    export let game: PlayerGame;
+    let code = $state("");
+    let name = $state("");
+    let error = $state(false);
 
-    function join(){
+    function join() {
         if (code.trim() && name.trim()) {
-            dispatch("join");
+            onjoin?.();
             game.join(code, name);
             error = false;
-        }else{
+        } else {
             error = true;
-
         }
     }
-
-
-
 </script>
 
 <div class="bg-[#687FE5] min-h-screen w-full flex items-center justify-center">
@@ -31,7 +25,7 @@
         <div class="flex gap-2 mt-10 items-center flex-col">
             <input bind:value={code} type="text" placeholder="game code" class="p-2 rounded" />
             <input bind:value={name} type="text" placeholder="name" class="p-2 rounded" />
-            <Button on:click={join}>Join game</Button>
+            <Button onclick={join}>Join game</Button>
         </div>
         {#if error}
             <p class="text-white">Please enter a valid game code and name.</p>

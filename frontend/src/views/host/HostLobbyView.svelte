@@ -1,9 +1,9 @@
 <script lang="ts">
     import Button from "../../lib/Button.svelte";
     import PlayerNameCard from "../../lib/lobby/PlayerNameCard.svelte";
-    import { HostGame, players, gameCode } from "../../service/host/host";
+    import { type HostGame, hostState } from "../../service/host/host.svelte";
 
-    export let game: HostGame;
+    let { game }: { game: HostGame } = $props();
 
     function start() {
         game.start();
@@ -12,14 +12,14 @@
 
 <div class="p-8">
     <div>
-        <h2 class="text-4xl font-bold">Game Code: {$gameCode}</h2>
+        <h2 class="text-4xl font-bold">Game Code: {hostState.gameCode}</h2>
         <p class="text-gray-600">Share this code with your friends to join the game!</p>
     </div>
     <div class="flex justify-end">
-        <Button on:click={start}>Start Game</Button>
+        <Button onclick={start}>Start Game</Button>
     </div>
     <div class="flex flex-wrap gap-2">
-        {#each $players as player (player.id)}
+        {#each hostState.players as player (player.id)}
             <PlayerNameCard {player} />
         {:else}
             <p class="text-black">No players have joined yet</p>

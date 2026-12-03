@@ -1,10 +1,9 @@
 <script lang="ts">
-    import type { PlayerGame } from "../../service/player/player";
+    import type { PlayerGame } from "../../service/player/player.svelte";
     import { COLORS } from "../../model/quiz"
     import QuizChoiceCard from "../../lib/play/QuizChoiceCard.svelte";
 
-
-    export let game:PlayerGame;
+    let { game }: { game: PlayerGame } = $props();
 
     function onClick(i: number) {
         game.answer(i);
@@ -13,11 +12,11 @@
 
 
 <div class="flex flex-wrap w-full min-h-screen">
-    {#each COLORS as color,i}
+    {#each COLORS as color, i}
         <QuizChoiceCard {color}>
             <button
                 class="w-full h-full"
-                on:click={() => onClick(i)}
+                onclick={() => onClick(i)}
                 >
                 X
             </button>

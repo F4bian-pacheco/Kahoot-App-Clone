@@ -1,12 +1,15 @@
-import { writable, type Writable } from "svelte/store";
 import type { Player, QuizQuestion } from "../../model/quiz";
 import { GameState, NetService, PacketTypes, type ChangeGameStatePacket, type HostGamePacket, type Packet, type PlayerJoinPacket, type QuestionShowPacket, type TickPacket } from "../net";
 
-export const players: Writable<Player[]> = writable([])
-export const state: Writable<GameState> = writable(GameState.Lobby)
-export const gameCode: Writable<string | null> = writable(null);
-export const tick: Writable<number> = writable(0)
-export const currentQuestion: Writable<QuizQuestion | null> = writable(null)
+class HostState {
+    players = $state<Player[]>([]);
+    state = $state<GameState>(GameState.Lobby);
+    gameCode = $state<string | null>(null);
+    tick = $state<number>(0);
+    currentQuestion = $state<QuizQuestion | null>(null);
+}
+
+export const hostState = new HostState();
 
 
 export class HostGame {
@@ -35,29 +38,30 @@ export class HostGame {
     switch (packet.id) {
       case PacketTypes.HostGame: {
         let data = packet as HostGamePacket;
-        gameCode.set(data.quizId);
+        hostState.gameCode = data.quizId;
+        break;
       }
 
       case PacketTypes.ChangeGameState: {
         let data = packet as ChangeGameStatePacket;
-        state.set(data.state);
+        hostState.state = data.state;
         break;
       }
       case PacketTypes.PlayerJoin: {
         let data = packet as PlayerJoinPacket;
         console.log(data)
-        players.update(p => [...p, data.player]);
+        hostState.players = [...hostState.players, data.player];
         break;
       }
       case PacketTypes.Tick: {
         let data = packet as TickPacket;
-        tick.set(data.tick)
+        hostState.tick = data.tick;
         break;
       }
 
       case PacketTypes.QuestionShow: {
         let data = packet as QuestionShowPacket;
-        currentQuestion.set(data.question);
+        hostState.currentQuestion = data.question;
         break;
       }
 

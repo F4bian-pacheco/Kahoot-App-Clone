@@ -1,8 +1,10 @@
-import { writable, type Writable } from "svelte/store";
 import { GameState, NetService, PacketTypes, type ChangeGameStatePacket, type ConnectPacket, type Packet, type QuestionAnswerPacket } from "../net";
 
+class PlayerState {
+    state = $state<GameState>(GameState.Lobby);
+}
 
-export const state: Writable<GameState> = writable(GameState.Lobby)
+export const playerState = new PlayerState();
 
 
 
@@ -37,8 +39,8 @@ export class PlayerGame {
     switch (packet.id) {
       case PacketTypes.ChangeGameState: {
         let data = packet as ChangeGameStatePacket;
-        state.set(data.state)
-        break
+        playerState.state = data.state;
+        break;
       }
     }
 

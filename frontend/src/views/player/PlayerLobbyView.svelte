@@ -1,8 +1,7 @@
 <script lang="ts">
-    import type { PlayerGame } from "../../service/player/player";
+    import type { PlayerGame } from "../../service/player/player.svelte";
 
-
-    export let game:PlayerGame;
+    let { game }: { game: PlayerGame } = $props();
 </script>
 
 Welcome to the game!
