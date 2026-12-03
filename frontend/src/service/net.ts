@@ -1,4 +1,4 @@
-import type { Player } from "../model/quiz";
+import type { Player, QuizQuestion } from "../model/quiz";
 
 export enum PacketTypes {
   Connect,
@@ -7,7 +7,8 @@ export enum PacketTypes {
   ChangeGameState,
   PlayerJoin,
   StartGame,
-  Tick
+  Tick,
+  Answer
 }
 
 
@@ -18,17 +19,38 @@ export enum GameState {
   End
 }
 
+export interface Packet {
+  id: PacketTypes
+}
 
-export interface ChangeGameStatePacket {
+export interface HostGamePacket extends Packet {
+  quizId: string;
+}
+
+export interface ConnectPacket extends Packet {
+  code: string;
+  name: string;
+}
+
+
+export interface ChangeGameStatePacket extends Packet {
   state: GameState
 }
 
-export interface PlayerJoinPacket {
+export interface PlayerJoinPacket extends Packet {
   player: Player
 }
 
-export interface TickPacket {
+export interface TickPacket extends Packet {
   tick: number
+}
+
+
+export interface QuestionShowPacket extends Packet {
+  question: QuizQuestion
+}
+export interface QuestionAnswerPacket extends Packet {
+  question: number
 }
 
 
@@ -72,7 +94,7 @@ export class NetService {
     this.onPacketCallback = callback
   }
 
-  sendPacket(packet: any) {
+  sendPacket(packet: Packet) {
     const packetId = packet.id;
     const packetData = JSON.stringify(packet, (key, value) =>
       key == "id" ? undefined : value

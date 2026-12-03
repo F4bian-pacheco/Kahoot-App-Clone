@@ -15,6 +15,7 @@ type Player struct {
 	Id         uuid.UUID       `json:"id"`
 	Name       string          `json:"name"`
 	Connection *websocket.Conn `json:"-"`
+	Answered   bool            `json:"-"`
 }
 
 type GameState int
@@ -27,12 +28,14 @@ const (
 )
 
 type Game struct {
-	Id      uuid.UUID
-	Quiz    entity.Quiz
-	Code    string
-	State   GameState
-	Time    int
-	Players []Player
+	Id              uuid.UUID
+	Quiz            entity.Quiz
+	CurrentQuestion int
+	Code            string
+	State           GameState
+	Ended           bool
+	Time            int
+	Players         []*Player
 
 	Host       *websocket.Conn
 	netService *NetService
@@ -44,19 +47,21 @@ func generateCode() string {
 
 func newGame(quiz entity.Quiz, host *websocket.Conn, netService *NetService) Game {
 	return Game{
-		Id:         uuid.New(),
-		Quiz:       quiz,
-		Code:       generateCode(),
-		Players:    []Player{},
-		Time:       60,
-		State:      LobbyState,
-		Host:       host,
-		netService: netService,
+		Id:              uuid.New(),
+		Quiz:            quiz,
+		CurrentQuestion: -1,
+		Code:            generateCode(),
+		Players:         []*Player{},
+		Time:            60,
+		State:           LobbyState,
+		Host:            host,
+		netService:      netService,
 	}
 }
 
 func (g *Game) Start() {
 	g.ChangeState(PlayState)
+	g.NextQuestion()
 
 	go func() {
 		for {
@@ -67,12 +72,49 @@ func (g *Game) Start() {
 
 }
 
+func (g *Game) NextQuestion() {
+	g.CurrentQuestion++
+
+	if g.CurrentQuestion >= len(g.Quiz.Questions) {
+		g.End()
+		return
+	}
+
+	g.ChangeState(PlayState)
+	g.Time = 60
+
+	g.netService.SendPacket(g.Host, QuestionShowPacket{
+		Question: g.Quiz.Questions[g.CurrentQuestion],
+	})
+}
+
+func (g *Game) Reveal() {
+	g.Time = 10
+	g.ChangeState(RevealState)
+}
+
 func (g *Game) Tick() {
 	g.Time--
 	g.netService.SendPacket(g.Host, TickPacket{
 		Tick: g.Time,
 	})
 	fmt.Println("tick")
+
+	if g.Time <= 0 {
+		fmt.Println("Time is up, revealing results")
+		switch g.State {
+		case PlayState:
+			{
+				g.Reveal()
+				break
+			}
+		case RevealState:
+			{
+				g.NextQuestion()
+				break
+			}
+		}
+	}
 }
 func (g *Game) ChangeState(state GameState) {
 	g.State = state
@@ -106,7 +148,7 @@ func (g *Game) OnPlayerJoin(name string, connection *websocket.Conn) {
 		Connection: connection,
 	}
 
-	g.Players = append(g.Players, player)
+	g.Players = append(g.Players, &player)
 
 	g.netService.SendPacket(connection, ChangeGameStatePacket{
 		State: g.State,
@@ -115,4 +157,29 @@ func (g *Game) OnPlayerJoin(name string, connection *websocket.Conn) {
 	g.netService.SendPacket(g.Host, PlayerJoinPacket{
 		Player: player,
 	})
+}
+
+func (g *Game) getAnsweredPlayers() []*Player {
+	players := []*Player{}
+
+	for _, player := range g.Players {
+		if player.Answered {
+			players = append(players, player)
+		}
+	}
+	return players
+}
+
+func (g *Game) OnPlayerAnswer(question int, player *Player) {
+	player.Answered = true
+
+	if len(g.getAnsweredPlayers()) == len(g.Players) {
+		fmt.Println("All players answered, revealing results")
+		g.Reveal()
+	}
+}
+
+func (g *Game) End() {
+	g.Ended = true
+	g.ChangeState(EndState)
 }
