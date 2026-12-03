@@ -1,12 +1,18 @@
 <!-- QuizCard.svelte -->
 <script lang="ts">
+    import type { Quiz } from "../model/quiz";
     import Button from "./Button.svelte";
 
-    export let quiz: { id: string; name: string };
-    export let host: (quiz: { id: string; name: string }) => void;
+    let { quiz, onhost }: { quiz: Quiz; onhost?: (quiz: Quiz) => void } = $props();
+
+    function host() {
+        onhost?.(quiz);
+    }
 </script>
 
-<div class="bg-white border-2 border-green-500 p-4 rounded-xl">
+<div class="flex justify-between items-center bg-white border p-4 rounded-xl">
     <p>{quiz.name}</p>
-    <Button on:click={() => host(quiz)}>Host</Button>
+    <div class="w-1/12 flex justify-end">
+        <Button onclick={host}>Host</Button>
+    </div>
 </div>
