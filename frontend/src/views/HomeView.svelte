@@ -8,7 +8,7 @@
         <p class="text-purple-200 text-xl">Elige cómo quieres jugar</p>
         <div class="flex flex-col gap-4 w-64">
             <button
-                onclick={() => push('/')}
+                onclick={() => push('/play')}
                 class="px-6 py-4 bg-white text-[#46178f] font-bold text-xl rounded-xl shadow-lg hover:scale-105 transition-transform cursor-pointer"
             >
                 🎮 Jugar
