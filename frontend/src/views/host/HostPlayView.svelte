@@ -21,24 +21,23 @@
 
 {#if hostState.currentQuestion != null}
     <div class="min-h-screen h-screen flex flex-col">
-        <div class="bg-white text-3xl border-b p-4 font-bold text-center">
+        <div class="bg-white text-3xl border-b p-4 font-bold text-center text-gray-800">
             {hostState.currentQuestion.name}
         </div>
-        <div class="flex-1 flex flex-col justify-center pl-4">
+        <div class="flex-1 flex flex-col justify-center px-4">
             <div class="flex justify-between items-center">
                 <div
-                    class="bg-purple-500 text-white text-3xl w-16 h-16 rounded-full flex items-center justify-center ml-4"
+                    class="bg-purple-600 text-white text-3xl w-16 h-16 rounded-full flex items-center justify-center ml-4 shadow-lg"
                 >
                     {hostState.tick}
                 </div>
-                <img alt="center" class="max-w-[500px]" />
                 <div class="w-24"></div>
             </div>
         </div>
-        <div class="flex flex-wrap w-full h-96">
+        <div class="flex flex-wrap w-full h-96 p-2 gap-2">
             {#each COLORS as color, i}
                 <QuizChoiceCard color={getCardColor(hostState.currentQuestion.choices[i], hostState.state, color)}>
-                    <p class="pl-14">{hostState.currentQuestion.choices[i].name}</p>
+                    <p class="pl-8">{hostState.currentQuestion.choices[i].name}</p>
                 </QuizChoiceCard>
             {/each}
         </div>

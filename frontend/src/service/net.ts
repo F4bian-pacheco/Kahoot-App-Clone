@@ -73,14 +73,11 @@ export class NetService {
   private onPacketCallback?: (packet: any) => void
 
   connect() {
-    this.webSocket = new WebSocket("ws://localhost:3000/ws");
+    // Usa la IP/host del navegador actual para que funcione desde otros dispositivos
+    const wsHost = window.location.hostname || "localhost";
+    this.webSocket = new WebSocket(`ws://${wsHost}:3000/ws`);
     this.webSocket.onopen = () => {
       console.log("opened connection")
-      // this.sendPacket({
-      //   id: 0,
-      //   code: "1234",
-      //   name: "coolname555"
-      // })
     }
 
     this.webSocket.onmessage = async (event: MessageEvent) => {

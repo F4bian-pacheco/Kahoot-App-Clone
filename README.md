@@ -45,9 +45,9 @@ Kahoot-App-Clone/
 ## Cómo funciona
 
 ### Flujo general
-1. El **anfitrión** entra a `/#/host`, ve la lista de quizzes (vía `GET /api/quizzes`) y elige uno.
+1. El **anfitrión** entra a `/#/host` (o pulsa "Ser anfitrión" en la pantalla de inicio), ve la lista de quizzes (vía `GET /api/quizzes`) y elige uno.
 2. El backend crea una `Game` con un **código aleatorio de 6 dígitos** (`generateCode`) y el estado `Lobby`.
-3. Los **jugadores** entran a `/#/`, escriben el código y su nombre, y se conectan al WebSocket.
+3. Los **jugadores** entran a `/#/play` (o pulsa "Jugar" en la pantalla de inicio), escriben el código y su nombre, y se conectan al WebSocket.
 4. El anfitrión presiona **Start Game**.
 5. Las preguntas se muestran con un **temporizador** (60s por pregunta). Cuando el tiempo se agota (o todos responden), se **revelan** las respuestas (verde = correcta, rojo = incorrecta) durante 10s y se pasa a la siguiente.
 6. Al terminar las preguntas, el juego pasa al estado `End`.
@@ -104,7 +104,8 @@ npm run dev   # o bun run dev
 ### Rutas del frontend
 > ⚠️ El router usa **hash-based routing**: debes incluir `/#` en la URL.
 
-- `http://localhost:5173/#/` → vista del **jugador**
+- `http://localhost:5173/#/` → **Inicio** (elegir jugar u host)
+- `http://localhost:5173/#/play` → vista del **jugador**
 - `http://localhost:5173/#/host` → vista del **anfitrión**
 
 ---

@@ -10,8 +10,8 @@
     }
 </script>
 
-<div class="flex justify-between items-center bg-white border p-4 rounded-xl">
-    <p>{quiz.name}</p>
+<div class="flex justify-between items-center bg-white border border-gray-200 p-4 rounded-xl shadow-md">
+    <p class="text-gray-800 font-semibold text-lg">{quiz.name}</p>
     <div class="w-1/12 flex justify-end">
         <Button onclick={host}>Host</Button>
     </div>
